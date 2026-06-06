@@ -1,5 +1,5 @@
 <?php
-define('SERVER1_BASE_URL', 'http://93.115.28.110');
+define('SERVER1_BASE_URL', 'http://5.199.169.230');
 define('API_KEY',          'APIKey12345');   // Must match server1/config.php
 
 define('ARCHIVE_BASE_DIR', __DIR__ . '/archives/');

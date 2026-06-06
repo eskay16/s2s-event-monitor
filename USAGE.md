@@ -4,7 +4,7 @@
 
 | Item | Value |
 |---|---|
-| Server 1 (Event Server) | `93.115.28.110` |
+| Server 1 (Event Server) | `5.199.169.230` |
 | Server 2 (Monitor Server) | `84.32.97.169` |
 | API Key | `APIKey12345` |
 | Notify Emails | `santausng@gmail.com`, `quwamodefemi@gmail.com` |
@@ -50,57 +50,57 @@ nano /var/www/html/config.php   # update SMTP_PASS
 
 ### 1. Auth check — must return 401
 ```bash
-curl -i http://93.115.28.110/api/status
+curl -i http://5.199.169.230/api/status
 ```
 
 ### 2. GET status — before event (expect event_occurred: false)
 ```bash
-curl -s -H "X-API-Key: APIKey12345" http://93.115.28.110/api/status
+curl -s -H "X-API-Key: APIKey12345" http://5.199.169.230/api/status
 ```
 
 ### 3. Manually fire the event on Server 1
 SSH into Server 1 and run:
 ```bash
-ssh root@93.115.28.110
+ssh root@5.199.169.230
 echo '{"event_occurred":true,"timestamp":"'$(date '+%Y-%m-%d %H:%M:%S')'","event_type":"threshold_exceeded","metric":"cpu_load","value":94.7}' \
   > /var/www/html/status.json
 ```
 
 ### 4. Confirm event is live
 ```bash
-curl -s -H "X-API-Key: APIKey12345" http://93.115.28.110/api/status
+curl -s -H "X-API-Key: APIKey12345" http://5.199.169.230/api/status
 ```
 
 ### 5. Create ZIP archive on Server 1
 ```bash
-curl -s -X POST -H "X-API-Key: APIKey12345" http://93.115.28.110/api/zip
+curl -s -X POST -H "X-API-Key: APIKey12345" http://5.199.169.230/api/zip
 ```
 
 ### 6. Download the ZIP (replace FILENAME with value returned from step 5)
 ```bash
 curl -H "X-API-Key: APIKey12345" \
      -o /tmp/test_download.zip \
-     http://93.115.28.110/api/download/FILENAME
+     http://5.199.169.230/api/download/FILENAME
 ls -lh /tmp/test_download.zip
 ```
 
 ### 7. Delete the ZIP from Server 1
 ```bash
 curl -s -X DELETE -H "X-API-Key: APIKey12345" \
-     http://93.115.28.110/api/cleanup/FILENAME
+     http://5.199.169.230/api/cleanup/FILENAME
 ```
 
 ---
 
 ## Server 1 — Reset state after testing
 ```bash
-ssh root@93.115.28.110
+ssh root@5.199.169.230
 echo '{"event_occurred":false}' > /var/www/html/status.json
 ```
 
 ## Server 1 — Check logs
 ```bash
-ssh root@93.115.28.110
+ssh root@5.199.169.230
 tail -50 /var/www/html/logs/event.log
 ```
 
@@ -145,10 +145,10 @@ Run these steps in order to test the complete workflow from scratch:
 ssh root@84.32.97.169 "echo '{}' > /var/www/html/state/processed.json"
 
 # 2. On Server 1 — reset status to no-event
-ssh root@93.115.28.110 "echo '{\"event_occurred\":false}' > /var/www/html/status.json"
+ssh root@5.199.169.230 "echo '{\"event_occurred\":false}' > /var/www/html/status.json"
 
 # 3. On Server 1 — fire the event manually
-ssh root@93.115.28.110 "echo '{\"event_occurred\":true,\"timestamp\":\"'$(date '+%Y-%m-%d %H:%M:%S')'\",\"event_type\":\"threshold_exceeded\",\"metric\":\"cpu_load\",\"value\":94.7}' > /var/www/html/status.json"
+ssh root@5.199.169.230 "echo '{\"event_occurred\":true,\"timestamp\":\"'$(date '+%Y-%m-%d %H:%M:%S')'\",\"event_type\":\"threshold_exceeded\",\"metric\":\"cpu_load\",\"value\":94.7}' > /var/www/html/status.json"
 
 # 4. On Server 2 — run the monitor
 ssh root@84.32.97.169 "php /var/www/html/monitor.php"
@@ -160,7 +160,7 @@ ssh root@84.32.97.169 "cat /var/www/html/logs/monitor.log"
 ssh root@84.32.97.169 "ls -lh /var/www/html/archives/"
 
 # 7. Confirm ZIP is gone from Server 1
-ssh root@93.115.28.110 "ls /var/www/html/archives/"
+ssh root@5.199.169.230 "ls /var/www/html/archives/"
 ```
 
 Expected log output on Server 2 when everything works:
