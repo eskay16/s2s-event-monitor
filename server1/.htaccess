@@ -5,7 +5,7 @@ RewriteRule ^api/zip$           api/zip.php          [L]
 RewriteRule ^api/download/(.+)$ api/download.php?file=$1 [L,QSA]
 RewriteRule ^api/cleanup/(.+)$  api/cleanup.php?file=$1  [L,QSA]
 
-# Protect sensitive files from direct HTTP access
+
 <FilesMatch "(config\.php|status\.json|event\.log)">
     Require all denied
 </FilesMatch>

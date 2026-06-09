@@ -28,8 +28,7 @@ Apache is reinstalled.
 To re-apply if ever needed (SSH into Server 1):
 ```bash
 a2enmod rewrite
-# Add AllowOverride All inside the <VirtualHost> block in:
-nano /etc/apache2/sites-enabled/000-default.conf
+ nano /etc/apache2/sites-enabled/000-default.conf
 systemctl restart apache2
 ```
 
@@ -41,7 +40,7 @@ SMTP authentication fails with the current password. To fix:
 3. SSH into Server 2 and update the config:
 ```bash
 ssh root@84.32.97.169
-nano /var/www/html/config.php   # update SMTP_PASS
+nano /var/www/html/config.php   
 ```
 
 ---

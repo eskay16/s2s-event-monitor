@@ -215,14 +215,14 @@ Deletes the specified ZIP archive from Server 1.
   ACTION STATUS
 ------------------------------------------------------------
 
-  [✅] Zip Creation      SUCCESS
+  [OK] Zip Creation      SUCCESS
        File: server1_backup_20250602_142350.zip
        Size: 200 KB
 
-  [✅] Archive Download  SUCCESS
+  [OK] Archive Download  SUCCESS
        Saved to: /archives/2025-06-02-14-23-50/
 
-  [✅] Remote Cleanup    SUCCESS
+  [OK] Remote Cleanup    SUCCESS
        ZIP deleted from Server 1
 
 ------------------------------------------------------------
@@ -230,7 +230,7 @@ Deletes the specified ZIP archive from Server 1.
 ============================================================
 ```
 
-If any step fails, the corresponding line shows `[❌] FAILED — <reason>`.
+If any step fails, the corresponding line shows `[FAIL] FAILED — <reason>`.
 
 ---
 
@@ -303,9 +303,9 @@ server1/                         server2/
 define('API_KEY',     'your_strong_secret_key_here');
 define('STATUS_FILE', __DIR__ . '/status.json');
 define('ARCHIVE_DIR', __DIR__ . '/archives/');
-define('SOURCE_DIR',  __DIR__ . '/');   // Directory to ZIP
+define('SOURCE_DIR',  __DIR__ . '/');    
 define('LOG_FILE',    __DIR__ . '/logs/event.log');
-define('MAX_ZIP_MB',  50);              // Max allowed ZIP size in MB
+define('MAX_ZIP_MB',  50);               
 ```
 
 ---
@@ -315,8 +315,7 @@ define('MAX_ZIP_MB',  50);              // Max allowed ZIP size in MB
 <?php
 require_once dirname(__DIR__) . '/config.php';
 
-// Append "[time] [CATEGORY] message" to the log file.
-function log_event(string $category, string $message): void
+ function log_event(string $category, string $message): void
 {
     $line = sprintf("[%s] [%s] %s\n", date('Y-m-d H:i:s'), strtoupper($category), $message);
     @mkdir(dirname(LOG_FILE), 0755, true);
@@ -329,23 +328,19 @@ function log_event(string $category, string $message): void
 #### `event_simulator.php` *(CLI — run via cron at midnight)*
 ```php
 <?php
-// Picks a random event time between 06:00 and 22:00, waits, then fires the event.
-require_once __DIR__ . '/config.php';
+ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/helpers/logger.php';
 
-// Reset today's status
-file_put_contents(STATUS_FILE, json_encode(['event_occurred' => false]));
+ file_put_contents(STATUS_FILE, json_encode(['event_occurred' => false]));
 
-// Pick a random moment later today and wait for it
-$event_ts = rand(mktime(6, 0, 0), mktime(22, 0, 0));
+ $event_ts = rand(mktime(6, 0, 0), mktime(22, 0, 0));
 log_event('SIMULATOR', 'Daily event scheduled for ' . date('H:i:s', $event_ts));
 
 while (time() < $event_ts) {
     sleep(30);
 }
 
-// Fire the event
-$cpu = round(mt_rand(850, 999) / 10, 1);   // e.g. 94.7
+ $cpu = round(mt_rand(850, 999) / 10, 1);    
 file_put_contents(STATUS_FILE, json_encode([
     'event_occurred' => true,
     'timestamp'      => date('Y-m-d H:i:s'),
@@ -364,8 +359,7 @@ log_event('EVENT', "Threshold exceeded — CPU Load: {$cpu}%");
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/helpers/logger.php';
 
-// Stop the request unless the X-API-Key header matches.
-function require_auth(): void
+ function require_auth(): void
 {
     $key = $_SERVER['HTTP_X_API_KEY'] ?? '';
     if (!hash_equals(API_KEY, $key)) {
@@ -373,8 +367,7 @@ function require_auth(): void
     }
 }
 
-// Send a JSON response and end the script.
-function json_response(array $data, int $code = 200): void
+ function json_response(array $data, int $code = 200): void
 {
     http_response_code($code);
     header('Content-Type: application/json');
@@ -413,14 +406,12 @@ if ($zip->open($filepath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) 
     json_response(['success' => false, 'message' => 'Failed to create archive'], 500);
 }
 
-// Add the source files (top-level php/json/txt only)
-foreach (glob(SOURCE_DIR . '*.{php,json,txt}', GLOB_BRACE) as $file) {
+ foreach (glob(SOURCE_DIR . '*.{php,json,txt}', GLOB_BRACE) as $file) {
     $zip->addFile($file, basename($file));
 }
 $zip->close();
 
-// Reject if the archive is too large
-$size = filesize($filepath);
+ $size = filesize($filepath);
 if ($size > MAX_ZIP_MB * 1024 * 1024) {
     unlink($filepath);
     json_response(['success' => false, 'message' => 'Archive exceeds maximum size'], 413);
@@ -443,7 +434,7 @@ json_response([
 require_once __DIR__ . '/auth.php';
 require_auth();
 
-$filename = basename($_GET['file'] ?? '');   // basename() blocks path traversal
+$filename = basename($_GET['file'] ?? '');    
 $filepath = ARCHIVE_DIR . $filename;
 
 if ($filename === '' || !is_file($filepath)) {
@@ -506,15 +497,14 @@ RewriteRule ^api/cleanup/(.+)$  api/cleanup.php?file=$1  [L,QSA]
 ```php
 <?php
 define('SERVER1_BASE_URL', 'http://your-server1-ip-or-domain');
-define('API_KEY',          'your_strong_secret_key_here');   // Must match Server 1
+define('API_KEY',          'your_strong_secret_key_here');    
 
 define('ARCHIVE_BASE_DIR', __DIR__ . '/archives/');
 define('STATE_FILE',       __DIR__ . '/state/processed.json');
 define('LOG_FILE',         __DIR__ . '/logs/monitor.log');
 
-// Email settings
-define('SMTP_USER',    'your_gmail@gmail.com');
-define('SMTP_PASS',    'your_gmail_app_password');   // Use a Gmail App Password
+ define('SMTP_USER',    'your_gmail@gmail.com');
+define('SMTP_PASS',    'your_gmail_app_password');    
 define('NOTIFY_EMAIL', 'you@example.com');
 ```
 
@@ -540,13 +530,12 @@ function log_monitor(string $category, string $message): void
 <?php
 require_once dirname(__DIR__) . '/config.php';
 
-// Builds the status report (see section 6) and sends it via mail().
-function send_report(array $r): bool
+ function send_report(array $r): bool
 {
     $zip = $r['zip_status'];
-    $zi  = $zip['success'] ? '✅' : '❌';
-    $di  = $r['download_status']['success'] ? '✅' : '❌';
-    $ri  = $r['cleanup_status']['success'] ? '✅' : '❌';
+    $zi  = $zip['success'] ? 'OK' : 'FAIL';
+    $di  = $r['download_status']['success'] ? 'OK' : 'FAIL';
+    $ri  = $r['cleanup_status']['success'] ? 'OK' : 'FAIL';
 
     $body  = str_repeat('=', 60) . "\n";
     $body .= "  SERVER-TO-SERVER MONITOR — EVENT REPORT\n";
@@ -579,13 +568,11 @@ function send_report(array $r): bool
 #### `monitor.php` *(CLI — run via cron every 5 minutes)*
 ```php
 <?php
-// Server 2 Monitor — polls Server 1 and runs the response workflow.
-require_once __DIR__ . '/config.php';
+ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/helpers/logger.php';
 require_once __DIR__ . '/helpers/mailer.php';
 
-// Call a Server 1 endpoint. If $save_to is set, stream the body to that file.
-function call_api(string $method, string $endpoint, ?string $save_to = null): array
+ function call_api(string $method, string $endpoint, ?string $save_to = null): array
 {
     $ctx = stream_context_create(['http' => [
         'method'        => $method,
@@ -603,8 +590,7 @@ function call_api(string $method, string $endpoint, ?string $save_to = null): ar
     return json_decode($body, true) ?: ['success' => false, 'message' => 'Invalid response'];
 }
 
-// Skip if today's event was already handled
-@mkdir(dirname(STATE_FILE), 0755, true);
+ @mkdir(dirname(STATE_FILE), 0755, true);
 $today = date('Y-m-d');
 $state = file_exists(STATE_FILE) ? json_decode(file_get_contents(STATE_FILE), true) : [];
 if (($state['last_processed_date'] ?? '') === $today) {
@@ -612,22 +598,19 @@ if (($state['last_processed_date'] ?? '') === $today) {
     exit;
 }
 
-// Step 1: poll status
-$status = call_api('GET', '/api/status');
+ $status = call_api('GET', '/api/status');
 log_monitor('MONITOR', 'Polled /api/status — event_occurred=' . (!empty($status['event_occurred']) ? 'true' : 'false'));
 if (empty($status['event_occurred'])) {
-    exit;   // no event yet — try again next poll
+    exit;    
 }
 log_monitor('EVENT', "Event detected at {$status['timestamp']} — {$status['metric']}: {$status['value']}%");
 
-// Step 2: create the ZIP on Server 1
-$zip      = call_api('POST', '/api/zip');
+ $zip      = call_api('POST', '/api/zip');
 $zip_ok   = !empty($zip['success']);
 $filename = $zip['filename'] ?? null;
 log_monitor('ZIP', $zip_ok ? "ZIP created: {$filename}" : 'ZIP creation FAILED');
 
-// Step 3: download it into a timestamped folder
-$dl_ok  = false;
+ $dl_ok  = false;
 $folder = null;
 if ($zip_ok && $filename) {
     $folder = ARCHIVE_BASE_DIR . date('Y-m-d-H-i-s') . '/';
@@ -636,15 +619,13 @@ if ($zip_ok && $filename) {
     log_monitor('DOWNLOAD', $dl_ok ? "Saved to {$folder}" : 'Download FAILED');
 }
 
-// Step 4: delete it from Server 1
-$rm_ok = false;
+ $rm_ok = false;
 if ($filename) {
     $rm_ok = !empty(call_api('DELETE', '/api/cleanup/' . $filename)['success']);
     log_monitor('CLEANUP', $rm_ok ? "Remote ZIP deleted: {$filename}" : 'Remote cleanup FAILED');
 }
 
-// Step 5: email the report
-$sent = send_report([
+ $sent = send_report([
     'event_timestamp' => $status['timestamp'],
     'metric'          => $status['metric'],
     'value'           => $status['value'],
@@ -655,8 +636,7 @@ $sent = send_report([
 ]);
 log_monitor('EMAIL', $sent ? 'Report sent to ' . NOTIFY_EMAIL : 'Email send FAILED');
 
-// Mark today as processed
-file_put_contents(STATE_FILE, json_encode(['last_processed_date' => $today]));
+ file_put_contents(STATE_FILE, json_encode(['last_processed_date' => $today]));
 log_monitor('MONITOR', "Workflow complete for {$today}.");
 ```
 
@@ -667,11 +647,9 @@ log_monitor('MONITOR', "Workflow complete for {$today}.");
 ### Server 1
 
 ```bash
-# Edit crontab
-crontab -e
+ crontab -e
 
-# Run event simulator at midnight every day
-0 0 * * * php /var/www/server1/event_simulator.php >> /var/www/server1/logs/cron.log 2>&1
+ 0 0 * * * php /var/www/server1/event_simulator.php >> /var/www/server1/logs/cron.log 2>&1
 ```
 
 ### Server 2
@@ -679,8 +657,7 @@ crontab -e
 ```bash
 crontab -e
 
-# Poll Server 1 every 5 minutes
-*/5 * * * * php /var/www/server2/monitor.php >> /var/www/server2/logs/cron.log 2>&1
+ */5 * * * * php /var/www/server2/monitor.php >> /var/www/server2/logs/cron.log 2>&1
 ```
 
 > **Gmail App Password:** Go to your Google Account → Security → 2-Step Verification → App Passwords. Generate one for "Mail" and use it as `SMTP_PASS`. Your regular Gmail password will not work.
@@ -694,26 +671,19 @@ Use this checklist to verify each part of the system works before running end-to
 ### Server 1 API
 
 ```bash
-# Test auth (should return 401)
-curl -i http://server1/api/status
+ curl -i http://server1/api/status
 
-# Test status (no event yet — should return event_occurred: false)
-curl -H "X-API-Key: your_key" http://server1/api/status
+ curl -H "X-API-Key: your_key" http://server1/api/status
 
-# Manually fire the event (set status.json event_occurred: true), then:
-curl -H "X-API-Key: your_key" http://server1/api/status
-# Expect: event_occurred: true
+ curl -H "X-API-Key: your_key" http://server1/api/status
+ 
+ curl -X POST -H "X-API-Key: your_key" http://server1/api/zip
 
-# Test ZIP creation
-curl -X POST -H "X-API-Key: your_key" http://server1/api/zip
-
-# Test download (replace filename)
-curl -H "X-API-Key: your_key" \
+ curl -H "X-API-Key: your_key" \
      -o test_download.zip \
      http://server1/api/download/server1_backup_XXXXXXXX_XXXXXX.zip
 
-# Test cleanup
-curl -X DELETE -H "X-API-Key: your_key" \
+ curl -X DELETE -H "X-API-Key: your_key" \
      http://server1/api/cleanup/server1_backup_XXXXXXXX_XXXXXX.zip
 ```
 

@@ -10,9 +10,9 @@ function send_report(array $r): bool{
     $dl_ok  = $r['download_status']['success'];
     $rm_ok  = $r['cleanup_status']['success'];
 
-    $zi = $zip_ok ? '✅' : '❌';
-    $di = $dl_ok  ? '✅' : '❌';
-    $ri = $rm_ok  ? '✅' : '❌';
+    $zi = $zip_ok ? '[OK]' : '[FAIL]';
+    $di = $dl_ok  ? '[OK]' : '[FAIL]';
+    $ri = $rm_ok  ? '[OK]' : '[FAIL]';
 
     $body  = str_repeat('=', 60) . "\n";
     $body .= "  SERVER-TO-SERVER MONITOR — EVENT REPORT\n";
